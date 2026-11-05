@@ -27,7 +27,7 @@ CLAUDE.md               프로젝트 소유. 프로젝트 규칙만 담고, 처�
 - **사용자 폴더 설치**(선택): 특정 스킬을 모든 프로젝트에서 쓰려면 `.claude/skills/<이름>/`을
   `~/.claude/skills/`에 복사합니다. memory 스킬 2종은 `.claude/scripts/memory_tool.py`도 `~/.claude/scripts/`에
   함께 복사해야 합니다. 훅·권한·상시 규칙은 프로젝트 설치에만 해당합니다.
-- 명령으로 하려면 추적 파일만 내보내는 `git archive`가 안전합니다.
+- 명령으로 하려면 추적 파일만 내보내는 `git archive`가 안전합니다. 줄바꿈도 LF로 나옵니다.
 
   ```bash
   git -C <kit> archive HEAD .claude CLAUDE.md | tar -x -C <project>   # 처음 설치
@@ -37,6 +37,17 @@ CLAUDE.md               프로젝트 소유. 프로젝트 규칙만 담고, 처�
 - 훅은 `python3`로 실행되므로 PATH에 `python3`가 있어야 합니다. `scripts/`의 스크립트는 스킬이 부르며,
   Windows에서는 `python`으로 부릅니다. prettier는 프로젝트의 `node_modules`에 있을 때만 쓰이므로 없어도
   됩니다.
+
+### Linux·WSL에서 쓸 때
+
+kit은 Windows에서 작성되지만 `.gitattributes`가 모든 텍스트 파일을 LF로 고정하므로, `git archive`로 설치하면
+Linux에서 그대로 동작합니다. 탐색기나 `cp`로 Windows 작업 트리를 복사했다면 CRLF가 섞일 수 있습니다.
+
+- **증상**: 셸 훅이 `$'\r': command not found`로 실패하고, `db-guard`가 종료 코드 2를 내므로 모든 Bash
+  명령이 차단됩니다. Python 훅·`settings.json`·SKILL.md는 CRLF여도 동작합니다.
+- **처치**: 프로젝트 루트에서 `find .claude -type f -exec sed -i 's/\r$//' {} +` (또는 `dos2unix`).
+  Bash가 차단된 상태라 Claude가 아니라 사용자가 터미널에서 실행해야 합니다.
+- 훅은 `bash <파일>`로 부르므로 실행 비트는 필요 없습니다.
 
 ## 스킬
 

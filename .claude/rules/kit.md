@@ -24,6 +24,9 @@
 - `auto-format`이 편집 뒤 파일이 바뀌었다고 알리면 다음 편집 전에 그 파일을 다시 읽는다.
 - `secret-mask`가 가린 `[masked …]` 값은 다른 명령이나 인코딩으로 다시 보려 하지 않는다. 원래 값이
   필요하면 사용자에게 요청한다.
+- Linux·WSL에서 셸 훅이 `$'\r': command not found`로 실패하고 모든 Bash 명령이 차단되면 `.claude/`
+  파일이 CRLF로 복사된 것이다. 훅을 우회하지 말고, 사용자에게 터미널에서
+  `find .claude -type f -exec sed -i 's/\r$//' {} +` 를 실행하도록 안내한 뒤 다시 시도한다.
 
 ## 계획
 
