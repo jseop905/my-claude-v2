@@ -10,9 +10,10 @@
 
 - 작업 유형에 맞는 스킬이 `.claude/skills/`에 있으면 우선 활용한다. 스킬은 description으로 자동
   발견되므로 아래 분담 외의 목록은 두지 않는다.
-- kit 스킬 3종의 분담: 커밋 메시지는 `commit-message`, 인수인계 문서(`docs/handover/`)는
-  `update-docs`, 변경 로그와 릴리스 노트는 `release-notes`. 세 스킬은 제안·작성만 하고, 커밋·태그·push는
-  사용자가 따로 요청할 때만 한다.
+- kit 스킬 5종의 분담: 커밋 메시지는 `commit-message`, 인수인계 문서(`docs/handover/`)는
+  `update-docs`, 변경 로그와 릴리스 노트는 `release-notes`, 메모리 검토표와 이름 지정 삭제는
+  `memory-review`, 메모리 내보내기·가져오기는 `memory-export`. 다섯 스킬은 제안·작성만 하고,
+  커밋·태그·push는 사용자가 따로 요청할 때만 한다.
 
 ## 훅
 

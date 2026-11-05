@@ -8,7 +8,8 @@ Claude Code 개인 설정 kit입니다. 프로젝트 루트에 그대로 복사�
   rules/kit.md         모든 작업에 걸리는 상시 규칙 (스킬 분담, 훅 대응, 계획 승인, 커밋, 외부 출력·제한)
   settings.json        권한 규칙, 훅 배선, 커밋 attribution
   hooks/               안전 가드·자동 포맷·시크릿 마스킹·알림·기록 훅 7종
-  skills/              반복 작업용 스킬 3종
+  scripts/             스킬이 함께 쓰는 스크립트 (memory_tool.py)
+  skills/              반복 작업용 스킬 5종
 CLAUDE.md               프로젝트 소유. 프로젝트 규칙만 담고, 처음 한 번만 복사합니다
 ```
 
@@ -23,6 +24,9 @@ CLAUDE.md               프로젝트 소유. 프로젝트 규칙만 담고, 처�
 - **업데이트**: `.claude/` 폴더만 덮어씁니다. `CLAUDE.md`는 건드리지 않습니다. 자동 병합은 없으므로,
   프로젝트에서 `.claude/` 안의 파일을 직접 고쳤다면 덮어쓰기 전에 git으로 차이를 확인합니다. 프로젝트
   고유의 권한 규칙은 `.claude/settings.local.json`에 두면 업데이트에 덮이지 않습니다.
+- **사용자 폴더 설치**(선택): 특정 스킬을 모든 프로젝트에서 쓰려면 `.claude/skills/<이름>/`을
+  `~/.claude/skills/`에 복사합니다. memory 스킬 2종은 `.claude/scripts/memory_tool.py`도 `~/.claude/scripts/`에
+  함께 복사해야 합니다. 훅·권한·상시 규칙은 프로젝트 설치에만 해당합니다.
 - 명령으로 하려면 추적 파일만 내보내는 `git archive`가 안전합니다.
 
   ```bash
@@ -30,13 +34,14 @@ CLAUDE.md               프로젝트 소유. 프로젝트 규칙만 담고, 처�
   git -C <kit> archive HEAD .claude | tar -x -C <project>             # 업데이트
   ```
 
-- 훅은 `python3`로 실행되므로 PATH에 `python3`가 있어야 합니다. prettier는 프로젝트의
-  `node_modules`에 있을 때만 쓰이므로 없어도 됩니다.
+- 훅은 `python3`로 실행되므로 PATH에 `python3`가 있어야 합니다. `scripts/`의 스크립트는 스킬이 부르며,
+  Windows에서는 `python`으로 부릅니다. prettier는 프로젝트의 `node_modules`에 있을 때만 쓰이므로 없어도
+  됩니다.
 
 ## 스킬
 
 `.claude/skills/<이름>/SKILL.md`의 description으로 자동 발견되므로 `/이름`으로 부르거나 자연어로
-요청하면 됩니다. 세 스킬 모두 산출물을 제안·작성만 하고, 사용자가 따로 요청하지 않는 한 커밋·태그·push를
+요청하면 됩니다. 다섯 스킬 모두 산출물을 제안·작성만 하고, 사용자가 따로 요청하지 않는 한 커밋·태그·push를
 하지 않습니다.
 
 | 스킬 | 호출 | 하는 일 |
@@ -44,8 +49,11 @@ CLAUDE.md               프로젝트 소유. 프로젝트 규칙만 담고, 처�
 | commit-message | `/commit-message [의도 힌트]` | 변경을 읽고 한국어 `type(scope): 요약` + 짧은 불릿 메시지를 제안합니다. 관심사가 섞여 있으면 커밋 분할안을 함께 냅니다. 커밋을 요청하면 제안한 파일만 add·commit 합니다. |
 | update-docs | `/update-docs [집중할 문서]` | `docs/handover/`에 인수인계 문서 6종(색인·아키텍처·세팅·운영·결정 이력·확인 필요)을 처음 한 번 만들고, 이후에는 동기화 마커 이후 변경에 걸린 문서만 갱신합니다. 저장소로 검증되는 문장만 쓰고, 사람이 쓴 문장은 고치지 않으며, 사람이 채워야 할 정보는 `open-questions.md`에 질문으로 모읍니다. |
 | release-notes | `/release-notes [버전 또는 범위]` | 마지막 릴리스 이후 커밋으로 `CHANGELOG.md`(Keep a Changelog, 개발자용)와 `docs/release-notes/<버전>.md`(비개발자용 안내)를 만듭니다. 안내 노트는 CHANGELOG 항목에서만 파생되고, 확인이 필요한 항목은 공유 전에 지우는 절로 분리됩니다. 버전은 제안만 합니다. |
+| memory-review | `/memory-review` | 현재 프로젝트의 Claude 메모리(`~/.claude/projects/<프로젝트>/memory/`)를 한 줄 요약표 `docs/memory-review.md`로 뽑습니다. 본문이 가리키는 `docs/`·`apps/`·`packages/` 경로 중 지금 없는 것을 '낡은 참조'로 세어 삭제·갱신 후보를 드러냅니다. 메모리 삭제는 사용자가 이름으로 지정한 것만 합니다. |
+| memory-export | `/memory-export [export 또는 import <파일>]` | 메모리 전체를 요약표와 원문을 담은 한 파일(`docs/memory-export-<날짜>.md`)로 내보내고, 그 파일에서 다른 프로젝트나 다른 PC의 메모리로 되돌립니다. 이미 있는 이름은 건너뛰고, 덮어쓰기(`--force`)는 사용자가 명시할 때만 합니다. 두 memory 스킬은 `.claude/scripts/memory_tool.py`를 함께 씁니다. |
 
-세 스킬의 지시문(SKILL.md)은 영어로, 산출물은 한국어로 씁니다.
+commit-message·update-docs·release-notes의 지시문(SKILL.md)은 영어로, memory-review·memory-export는
+한국어로 쓰며, 산출물은 모두 한국어입니다.
 
 ## 훅
 
@@ -80,7 +88,7 @@ CLAUDE.md               프로젝트 소유. 프로젝트 규칙만 담고, 처�
   `/code-review`·`/security-review`를 씁니다.
 - 새 스킬은 저장소를 스크래치 디렉터리에 복제하고 새 컨텍스트의 서브에이전트에게 SKILL.md를 문자
   그대로 따르게 해 검증합니다. 모호한 지시문을 보고받을 수 있어 `claude -p` 헤드리스 실행보다 낫습니다.
-- 훅은 스크립트로 실행되므로 `__pycache__`가 생기지 않습니다. 훅 함수를 import해서 테스트할 때는
+- 훅과 `scripts/`는 파일로 직접 실행되므로 `__pycache__`가 생기지 않습니다. 함수를 import해서 테스트할 때는
   `python3 -B`로 실행해 캐시가 남지 않게 합니다.
 - 상시 규칙은 `.claude/rules/kit.md`에, 프로젝트 규칙은 `CLAUDE.md`에 둡니다. 스킬 전체 목록은 두지 않고,
   스킬 분담과 훅 대응처럼 지켜야 할 것만 적습니다.
